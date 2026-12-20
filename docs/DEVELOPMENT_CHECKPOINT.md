@@ -2,7 +2,7 @@
 
 - Repository: `moeinmehrabanstarboy/learni`
 - Active branch: `development`
-- Latest verified implementation commit before this checkpoint: `fd07c1426cccdc3a5810dc8682f99d763f1fee3b`
+- Latest verified implementation commit before this checkpoint: `25f3f63f91c307696dbaf8dc251293bd38184639`
 - Initial development commit: `00d7e18458799f94ec8f864966390d8ba950c214`
 - Main safety: `main` ref was checked and returned 404; no commit, ref update, merge, or direct modification was made to `main`.
 - Project version: `1.2.0`, Android versionCode `3`, application ID `com.colortown.app`.
@@ -38,13 +38,14 @@
 
 ## Pending / not yet verified
 
+- Latest GitHub Actions run 1 on commit `fd07c1426cccdc3a5810dc8682f99d763f1fee3b` was cancelled because subsequent documentation commits were pushed while it was running; the workflow now has `cancel-in-progress: false` to prevent this. A clean run on the final implementation is still pending.
 - GitHub Actions Android build completion and downloadable APK artifact.
 - Installation and interaction test on a physical Android device.
 - A release-signed APK; the configured CI output is a debug APK for device testing.
 
 ## Next action
 
-Inspect the workflow run triggered by the workflow commit on `development`. If successful, download the `ColorTown-Android-debug` artifact, verify the APK archive contents and SHA-256, and provide it to the user. If it fails, inspect the failing job logs and fix the workflow/build without touching `main`.
+Inspect the latest workflow run on `development` after this checkpoint commit. If successful, download the `ColorTown-Android-debug` artifact, verify the APK archive contents and SHA-256, and provide it to the user. If it fails, inspect the failing job logs and fix the workflow/build without touching `main`.
 
 ## Source layout restored by archive
 
