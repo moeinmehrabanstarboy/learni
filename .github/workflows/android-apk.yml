@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: colortown-android-${{ github.ref }}
+  group: colortown-android-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
