@@ -1,0 +1,83 @@
+name: ColorTown Android APK
+
+on:
+  push:
+    branches:
+      - development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colortown-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    name: Validate game and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout development
+        uses: actions/checkout@v4
+
+      - name: Restore and verify complete source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode releases/ColorTown-Source-1.2.0.tar.xz.b64 > "$RUNNER_TEMP/ColorTown-Source-1.2.0.tar.xz"
+          echo "b09cda803a435d14396aa47c2d558ab67598fb6318833d960bf5b15a3362466d  $RUNNER_TEMP/ColorTown-Source-1.2.0.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/ColorTown-Source-1.2.0.tar.xz" -C .
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate JavaScript and manifest
+        run: |
+          node --check pwa/app.js
+          node --check android/app/src/main/assets/www/app.js
+          node -e "JSON.parse(require('fs').readFileSync('pwa/manifest.webmanifest','utf8'))"
+
+      - name: Run game progression smoke test
+        run: node pwa/tests/smoke-test.cjs
+
+      - name: Build Android debug APK
+        working-directory: android
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify installable APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          file "$APK"
+          sha256sum "$APK"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ColorTown-Android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
